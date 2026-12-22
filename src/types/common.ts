@@ -260,6 +260,11 @@ export const FILE_UPLOAD_CONSTRAINTS = {
   ALLOWED_TYPES: ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'],
 } as const;
 
+export const VIDEO_UPLOAD_CONSTRAINTS = {
+  MAX_SIZE: 30 * 1024 * 1024, // 30MB
+  ALLOWED_TYPES: ['video/mp4', 'video/webm'],
+} as const;
+
 // GitHub API Types (based on GitHub REST API v2022-11-28)
 export interface GitHubUser {
   login: string;

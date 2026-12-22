@@ -73,6 +73,25 @@ export const validateImageFile = (file: File): { isValid: boolean; error?: strin
 };
 
 /**
+ * Check that the browser can decode a video, as the container type alone does not
+ * guarantee a supported codec.
+ */
+export const canPlayVideo = (file: File): Promise<boolean> => {
+  return new Promise((resolve) => {
+    const video = document.createElement('video');
+    const url = URL.createObjectURL(file);
+    const finish = (isPlayable: boolean) => {
+      URL.revokeObjectURL(url);
+      resolve(isPlayable);
+    };
+    video.preload = 'metadata';
+    video.onloadedmetadata = () => finish(video.videoWidth > 0);
+    video.onerror = () => finish(false);
+    video.src = url;
+  });
+};
+
+/**
  * Convert file to data URL
  */
 export const fileToDataURL = (file: File): Promise<string> => {

@@ -1,7 +1,12 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BackgroundManagerProps } from '../../types/common';
-import { validateImageFile, fileToDataURL } from '../../utils/helpers';
+import { BackgroundManagerProps, VIDEO_UPLOAD_CONSTRAINTS } from '../../types/common';
+import { validateImageFile, fileToDataURL, canPlayVideo } from '../../utils/helpers';
+import {
+  createVideoMarker,
+  isVideoBackground,
+  saveBackgroundVideo,
+} from '../../utils/videoStorage';
 import { addWidgetRemovalListener } from '../../utils/widgetEvents';
 import styles from './backgroundManager.module.css';
 import chromeStorage, { SerializedWidget } from '@/utils/chromeStorage';
@@ -50,6 +55,11 @@ const BackgroundManager: React.FC<BackgroundManagerProps> = ({
         const lastRefreshDateTime =
           typeof lastRefreshValue === 'string' ? new Date(lastRefreshValue) : null;
         setLastRefresh(lastRefreshDateTime);
+        // A video marker is restored so that the video can still be removed after a reload
+        const storedBackground = (widgetMetaData as Record<string, unknown>)['backgroundImage'];
+        if (typeof storedBackground === 'string' && isVideoBackground(storedBackground)) {
+          setUploadedImage(storedBackground);
+        }
       } else {
         const sixHoursAgo = new Date();
         sixHoursAgo.setHours(sixHoursAgo.getHours() - 6);
@@ -69,11 +79,9 @@ const BackgroundManager: React.FC<BackgroundManagerProps> = ({
 
   useEffect(() => {
     const doWork = async () => {
-      const currentWidgetMetaData = await chromeStorage.getWidgetMetaData(widgetId);
+      // setWidgetMetaData merges, so passing the stored values back would undo a removal
       await chromeStorage.setWidgetMetaData(widgetId, {
-        ...currentWidgetMetaData,
         lastRefresh: lastRefresh?.toISOString(),
-        // backgroundImage: uploadedImage,
         aiPrompt: aiPrompt,
       });
     };
@@ -141,6 +149,38 @@ const BackgroundManager: React.FC<BackgroundManagerProps> = ({
       if (!file) return;
 
       setError(null);
+      // Allow the same file to be picked again
+      event.target.value = '';
+
+      if (file.type.startsWith('video/')) {
+        const allowedTypes = VIDEO_UPLOAD_CONSTRAINTS.ALLOWED_TYPES as readonly string[];
+        if (!allowedTypes.includes(file.type)) {
+          setError(t('backgroundManager.errors.unsupportedVideo'));
+          return;
+        }
+        if (file.size > VIDEO_UPLOAD_CONSTRAINTS.MAX_SIZE) {
+          setError(t('backgroundManager.errors.videoTooLarge'));
+          return;
+        }
+
+        setIsUploading(true);
+        try {
+          if (!(await canPlayVideo(file))) {
+            setError(t('backgroundManager.errors.unsupportedVideo'));
+            return;
+          }
+          await saveBackgroundVideo(file);
+          const marker = createVideoMarker();
+          setUploadedImage(marker);
+          onBackgroundChange?.(marker);
+        } catch (err) {
+          setError(t('backgroundManager.errors.failedToSaveVideo'));
+          console.error('Video save error:', err);
+        } finally {
+          setIsUploading(false);
+        }
+        return;
+      }
 
       // Validate file
       const validation = validateImageFile(file);
@@ -166,13 +206,13 @@ const BackgroundManager: React.FC<BackgroundManagerProps> = ({
   );
 
   const handleRemoveBackground = useCallback(() => {
-    setUploadedImage(null);
+    setUploadedImage('');
     setError(null);
     onBackgroundChange?.('');
   }, [onBackgroundChange]);
 
   const handleRestoreDefault = useCallback(() => {
-    setUploadedImage(null);
+    setUploadedImage('');
     setError(null);
     onBackgroundChange?.('default');
   }, [onBackgroundChange]);
@@ -192,11 +232,16 @@ const BackgroundManager: React.FC<BackgroundManagerProps> = ({
   const renderPreview = () => (
     <div className={styles.previewSection}>
       <div className={styles.imagePreview}>
-        <img
-          src={uploadedImage!}
-          alt={t('backgroundManager.upload.previewAlt')}
-          className={styles.previewImage}
-        />
+        {isVideoBackground(uploadedImage!) ? (
+          // The video itself is already playing behind the dashboard
+          <div className={styles.videoPreview}>🎬</div>
+        ) : (
+          <img
+            src={uploadedImage!}
+            alt={t('backgroundManager.upload.previewAlt')}
+            className={styles.previewImage}
+          />
+        )}
         <div className={styles.previewOverlay}>
           <span className={styles.previewLabel}>
             {t('backgroundManager.preview.currentBackground')}
@@ -317,7 +362,7 @@ const BackgroundManager: React.FC<BackgroundManagerProps> = ({
                 type="file"
                 ref={fileInputRef}
                 onChange={handleFileChange}
-                accept="image/*"
+                accept="image/*,video/mp4,video/webm"
                 style={{ display: 'none' }}
               />
             </>

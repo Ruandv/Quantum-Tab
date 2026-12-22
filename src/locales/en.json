@@ -94,8 +94,8 @@
   "backgroundManager": {
     "title": "Background Manager",
     "upload": {
-      "clickToUpload": "Click to upload image",
-      "supportedFormats": "PNG, JPG, JPEG, GIF, WebP (max 5MB)",
+      "clickToUpload": "Click to upload image or video",
+      "supportedFormats": "Images: PNG, JPG, GIF, WebP (max 5MB). Video: MP4, WebM (max 30MB)",
       "previewAlt": "Background preview"
     },
     "preview": {
@@ -106,14 +106,17 @@
       "submit": "Generate AI Background"
     },
     "tooltips": {
-      "changeBackground": "Change background image",
+      "changeBackground": "Change background",
       "restoreDefault": "Restore default gradient background",
-      "removeBackground": "Remove background image"
+      "removeBackground": "Remove background"
     },
     "errors": {
       "invalidFile": "Invalid file",
       "failedToRead": "Failed to read file. Please try again.",
-      "aiInputRequired": "AI prompt and API key are required"
+      "aiInputRequired": "AI prompt and API key are required",
+      "unsupportedVideo": "Unsupported video. Use an MP4 (H.264) or WebM file.",
+      "videoTooLarge": "Video is larger than the 30MB limit.",
+      "failedToSaveVideo": "Could not save the video. Please try again."
     },
     "labels": {
       "aiPrompt": "AI Background Prompt",

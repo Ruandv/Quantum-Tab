@@ -4,7 +4,8 @@
   "version": "1.8.0",
   "description": "New tab. New intelligence.",
   "permissions": [
-    "storage"
+    "storage",
+    "unlimitedStorage"
   ],
   "chrome_url_overrides": {
     "newtab": "newtab.html"

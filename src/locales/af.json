@@ -88,8 +88,8 @@
   "backgroundManager": {
     "title": "Agtergrond Bestuurder",
     "upload": {
-      "clickToUpload": "Klik om prent op te laai",
-      "supportedFormats": "PNG, JPG, JPEG, GIF, WebP (maks 5MB)",
+      "clickToUpload": "Klik om prent of video op te laai",
+      "supportedFormats": "Prente: PNG, JPG, GIF, WebP (maks. 5MB). Video: MP4, WebM (maks. 30MB)",
       "previewAlt": "Agtergrond voorskou"
     },
     "preview": {
@@ -99,13 +99,16 @@
       "defaultGradient": "Verstek Gradiënt"
     },
     "tooltips": {
-      "changeBackground": "Verander agtergrond prent",
+      "changeBackground": "Verander agtergrond",
       "restoreDefault": "Herstel verstek gradiënt agtergrond",
-      "removeBackground": "Verwyder agtergrond prent"
+      "removeBackground": "Verwyder agtergrond"
     },
     "errors": {
       "invalidFile": "Ongeldige lêer",
-      "failedToRead": "Kon nie lêer lees nie. Probeer asseblief weer."
+      "failedToRead": "Kon nie lêer lees nie. Probeer asseblief weer.",
+      "unsupportedVideo": "Video word nie ondersteun nie. Gebruik 'n MP4- (H.264) of WebM-lêer.",
+      "videoTooLarge": "Video is groter as die limiet van 30MB.",
+      "failedToSaveVideo": "Kon nie die video stoor nie. Probeer asseblief weer."
     }
   },
   "githubWidget": {

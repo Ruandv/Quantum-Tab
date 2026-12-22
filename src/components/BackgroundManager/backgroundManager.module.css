@@ -84,6 +84,15 @@
   border-radius: var(--border-radius-md);
 }
 
+.videoPreview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 180px;
+  height: 100%;
+  font-size: 2rem;
+}
+
 .previewOverlay {
   position: absolute;
   bottom: 0;
