@@ -10,6 +10,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Features
 
+* shareprice widget ([#81](https://github.com/Ruandv/Quantum-Tab/issues/81)) ([4e710ad](https://github.com/Ruandv/Quantum-Tab/commit/4e710ad7a5c02f76bfb505f5928536f85f16beb0))
+* video file backgrounds ([#82](https://github.com/Ruandv/Quantum-Tab/issues/82)) ([e1b52b6](https://github.com/Ruandv/Quantum-Tab/commit/e1b52b6e1e859c5707120c03ef3a1b536632cc5d))
+
+
+### Bug Fixes
+
+* update model name in GeminiService for content generation ([#79](https://github.com/Ruandv/Quantum-Tab/issues/79)) ([d638e48](https://github.com/Ruandv/Quantum-Tab/commit/d638e48c30be4c3863042216dfc79ac6945cc0bf))
+
+## [1.9.0](https://github.com/Ruandv/Quantum-Tab/compare/v1.8.0...v1.9.0) (2026-12-22)
+
+
+### Features
+
 * video file backgrounds: use an MP4 or WebM file of up to 30MB as the dashboard background (adds the `unlimitedStorage` permission)
 * Share Price widget ([#81](https://github.com/Ruandv/Quantum-Tab/issues/81)) ([4e710ad](https://github.com/Ruandv/Quantum-Tab/commit/4e710ad))
 
