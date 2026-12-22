@@ -7,6 +7,19 @@
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  /* Keeps the background video above this element's background and below its content */
+  isolation: isolate;
+}
+
+.backgroundVideo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Always fill the screen, cropping the edges rather than stretching or letterboxing */
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
 }
 
 .newtabContent {

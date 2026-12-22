@@ -8,6 +8,11 @@ import chromeStorage, { SerializedWidget } from '../utils/chromeStorage';
 import { widgetRegistry } from '../utils/widgetRegistry';
 import { debounce } from '../utils/helpers';
 import {
+  isVideoBackground,
+  loadBackgroundVideo,
+  deleteBackgroundVideo,
+} from '../utils/videoStorage';
+import {
   dispatchWidgetRemoval,
   widgetEventManager,
   WIDGET_EVENTS,
@@ -17,6 +22,8 @@ import { defaultDimensions, defaultPosition, defaultStyle } from '@/types/defaul
 import NotificationManager from '@/utils/notificationManager';
 import { upgradeWidgets, consolidateSettingsWidgets } from '../utils/widgetUpgrade';
 import styles from './newTab.module.css';
+
+const BACKGROUND_VIDEO_PLAYBACK_RATE = 0.5;
 
 // Stable fallback component to avoid creating new function instances
 const EmptyWidget: React.FC<unknown> = () => null;
@@ -82,6 +89,7 @@ const NewTab: React.FC = () => {
   const [backgroundImage, setBackgroundImage] = useState<string>('');
   const [backgroundSize, setBackgroundSize] = useState<'cover' | 'contain' | 'auto'>('cover');
   const [isLoading, setIsLoading] = useState(true);
+  const [videoUrl, setVideoUrl] = useState<string>('');
   const [showNotification, setShowNotification] = useState(false);
 
   // Load data from Chrome storage on component mount
@@ -348,6 +356,27 @@ const NewTab: React.FC = () => {
     };
   }, []);
 
+  // Load the background video from IndexedDB while a video background is selected
+  useEffect(() => {
+    if (!isVideoBackground(backgroundImage)) return;
+
+    let objectUrl = '';
+    let isCancelled = false;
+    loadBackgroundVideo()
+      .then((video) => {
+        if (isCancelled || !video) return;
+        objectUrl = URL.createObjectURL(video);
+        setVideoUrl(objectUrl);
+      })
+      .catch((error) => console.error('Failed to load background video:', error));
+
+    return () => {
+      isCancelled = true;
+      setVideoUrl('');
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [backgroundImage]);
+
   // Create stable debounced function
   const debouncedSave = useMemo(
     () =>
@@ -466,6 +495,13 @@ const NewTab: React.FC = () => {
         };
       }
       setBackgroundImage(newBackground);
+
+      // Anything other than a video replaces it, so free the space
+      if (!isVideoBackground(newBackground)) {
+        deleteBackgroundVideo().catch((error) =>
+          console.error('Failed to delete background video:', error)
+        );
+      }
     },
     [widgets]
   );
@@ -496,7 +532,10 @@ const NewTab: React.FC = () => {
     <div
       className={styles.newtabContainer}
       style={{
-        backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
+        backgroundImage:
+          backgroundImage && !isVideoBackground(backgroundImage)
+            ? `url(${backgroundImage})`
+            : 'none',
         backgroundSize: backgroundSize,
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
@@ -504,6 +543,21 @@ const NewTab: React.FC = () => {
         position: 'relative',
       }}
     >
+      {videoUrl && (
+        <video
+          className={styles.backgroundVideo}
+          src={videoUrl}
+          // Loading a source resets the rate, so set it once the video has loaded
+          onLoadedMetadata={(event) => {
+            event.currentTarget.playbackRate = BACKGROUND_VIDEO_PLAYBACK_RATE;
+          }}
+          autoPlay
+          loop
+          muted
+          playsInline
+          aria-hidden="true"
+        />
+      )}
       <div className={styles.newtabContent}>
         <main className={styles.newtabMain}>
           <div className={styles.mainDashboard}>

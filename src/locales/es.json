@@ -88,8 +88,8 @@
     "backgroundManager": {
         "title": "Administrador de Fondo",
         "upload": {
-            "clickToUpload": "Haz clic para subir imagen",
-            "supportedFormats": "PNG, JPG, JPEG, GIF, WebP (máx. 5MB)",
+            "clickToUpload": "Haz clic para subir una imagen o un video",
+            "supportedFormats": "Imágenes: PNG, JPG, GIF, WebP (máx. 5MB). Video: MP4, WebM (máx. 30MB)",
             "previewAlt": "Vista previa del fondo"
         },
         "preview": {
@@ -99,13 +99,16 @@
             "defaultGradient": "Gradiente Predeterminado"
         },
         "tooltips": {
-            "changeBackground": "Cambiar imagen de fondo",
+            "changeBackground": "Cambiar fondo",
             "restoreDefault": "Restaurar fondo con gradiente predeterminado",
-            "removeBackground": "Eliminar imagen de fondo"
+            "removeBackground": "Eliminar fondo"
         },
         "errors": {
             "invalidFile": "Archivo inválido",
-            "failedToRead": "No se pudo leer el archivo. Por favor, inténtalo de nuevo."
+            "failedToRead": "No se pudo leer el archivo. Por favor, inténtalo de nuevo.",
+            "unsupportedVideo": "Video no compatible. Usa un archivo MP4 (H.264) o WebM.",
+            "videoTooLarge": "El video supera el límite de 30MB.",
+            "failedToSaveVideo": "No se pudo guardar el video. Inténtalo de nuevo."
         }
     },
     "githubWidget": {
