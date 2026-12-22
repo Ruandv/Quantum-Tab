@@ -23,6 +23,8 @@ import NotificationManager from '@/utils/notificationManager';
 import { upgradeWidgets, consolidateSettingsWidgets } from '../utils/widgetUpgrade';
 import styles from './newTab.module.css';
 
+const BACKGROUND_VIDEO_PLAYBACK_RATE = 0.5;
+
 // Stable fallback component to avoid creating new function instances
 const EmptyWidget: React.FC<unknown> = () => null;
 
@@ -545,6 +547,10 @@ const NewTab: React.FC = () => {
         <video
           className={styles.backgroundVideo}
           src={videoUrl}
+          // Loading a source resets the rate, so set it once the video has loaded
+          onLoadedMetadata={(event) => {
+            event.currentTarget.playbackRate = BACKGROUND_VIDEO_PLAYBACK_RATE;
+          }}
           autoPlay
           loop
           muted
